@@ -237,7 +237,7 @@ const DEFAULT_ADMIN_PIN='123456';
 if(!localStorage.getItem(ADMIN_PASS_KEY))localStorage.setItem(ADMIN_PASS_KEY,DEFAULT_ADMIN_PIN);
 
 const defaultState=()=>({
-  money:10000,raw:0,goods:0,factories:0,land:0,
+  money:10000,raw:0,iron:0,parts:0,machinery:0,goods:0,factories:0,land:0,factoryWear:0,
   stocks:{DEM:0,TEK:0,GIDA:0},prices:{DEM:120,TEK:260,GIDA:80},
   name:'Girişimci',company:'Yeni Şirket',bio:'',photo:'',job:'',brand:'',
   employees:{worker:0,engineer:0,manager:0},loan:0,bid:0,holdings:[],
@@ -256,6 +256,10 @@ state.employees=Object.assign({worker:0,engineer:0,manager:0},state.employees||{
 state.holdings=Array.isArray(state.holdings)?state.holdings:[];
 state.achievements=Array.isArray(state.achievements)?state.achievements:[];
 state.log=Array.isArray(state.log)?state.log:[];
+state.iron=Number(state.iron)||0;
+state.parts=Number(state.parts)||0;
+state.machinery=Number(state.machinery)||0;
+state.factoryWear=Math.min(100,Math.max(0,Number(state.factoryWear)||0));
 
 let current='overview',deletePending=false,mathQuestion=createMathQuestion();
 let onlineProfile=null,friendResults=[],adminUsers=[],adminStatusMsg='',adminUnlocked=false;
@@ -284,7 +288,8 @@ function showAuthMessage(msg){if($('authMessage'))$('authMessage').textContent=m
 function log(text){state.log.unshift(text);state.log=state.log.slice(0,8);save();renderSide();}
 function calcNetWorth(){
   const stockVal=Object.entries(state.stocks).reduce((s,[k,v])=>s+(Number(v)||0)*(Number(state.prices[k])||0),0);
-  return (Number(state.money)||0)+(Number(state.land)||0)*1800+(Number(state.factories)||0)*3500+(Number(state.goods)||0)*45+stockVal;
+  const resourceVal=(state.iron*110)+(state.parts*320)+(state.machinery*1400);
+  return (Number(state.money)||0)+(Number(state.land)||0)*1800+(Number(state.factories)||0)*3500+(Number(state.goods)||0)*45+stockVal+resourceVal;
 }
 function renderSide(){
   if($('money'))$('money').textContent=fmt(state.money);
@@ -532,19 +537,19 @@ function renderView(){
   viewEl.dataset.screen=current;
   try{
     let html='';
-    if(current==='overview')html=`<h2>Şirket merkezi</h2><p class="sub">Sermayeni büyüt, üretim zinciri kur, piyasayı oku.</p><div class="grid"><article class="card"><h3>Başlangıç stratejisi</h3><p>Önce bir arsa al, sonra çelik fabrikası kur. Ürettiğin malları piyasaya satıp şirketini büyüt.</p>${button('Arsa pazarına git','tab-land')}</article><article class="card"><h3>Finansal özet</h3><div class="row"><span>Hammadde</span><strong>${state.raw} ton</strong></div><div class="bar"><i style="width:${Math.min(100,state.raw/2)}%"></i></div><div class="row"><span>Stoktaki ürün</span><strong>${state.goods} adet</strong></div><div class="bar"><i style="width:${Math.min(100,state.goods/2)}%"></i></div></article><article class="card"><h3>İpucu</h3><p>Borsa fiyatları her 5 saniyede değişir. Ucuzken al, yükselince sat.</p></article></div>`;
-    else if(current==='factory')html=`<h2>Üretim tesisi</h2><p class="sub">Fabrikaların her üretimde 10 hammadde kullanır.</p><div class="grid">${state.factories?`<article class="card"><div class="row"><div><h3>Çelik Fabrikası #1</h3><p>Temel üretim: 5 ürün + bonuslar</p></div>${button('Üret','produce',state.raw<10)}</div></article>`:'<div class="empty">Henüz fabrikan yok.</div>'}<article class="card"><div class="row"><div><h3>Çelik Fabrikası</h3><p>Maliyet: ₺3.500 (1 arsa gerekir).</p></div>${button('Fabrika kur','build',state.land<1||state.money<3500)}</div></article><article class="card"><div class="row"><div><h3>Hammadde tüccarı</h3><p>10 ton hammadde al.</p></div>${button('₺500 al','raw',state.money<500)}</div></article><article class="card"><div class="row"><div><h3>Ürün satışı</h3><p>Depodaki 5 ürünü sat.</p></div>${button('₺400 sat','sellgoods',state.goods<5)}</div></article></div>`;
+    if(current==='overview')html=`<h2>Şirket merkezi</h2><p class="sub">Üretim zincirini yönet, hammaddeyi işlenmiş ürüne çevir.</p><div class="grid"><article class="card"><h3>Başlangıç stratejisi</h3><p>Hammadde satın al -> Çelik İşle -> Parça Üret -> Ağır Sanayi Aracı imal et. Değer arttıkça kazanç da artar!</p>${button('Arsa pazarına git','tab-land')}</article><article class="card"><h3>Depo & Envanter</h3><div class="row"><span>Hammadde</span><strong>${state.raw} ton</strong></div><div class="bar"><i style="width:${Math.min(100,state.raw/2)}%"></i></div><div class="row"><span>İşlenmiş Çelik</span><strong>${state.iron} blok</strong></div><div class="bar"><i style="width:${Math.min(100,state.iron*5)}%"></i></div><div class="row"><span>Makine Parçası</span><strong>${state.parts} set</strong></div><div class="bar"><i style="width:${Math.min(100,state.parts*10)}%"></i></div><div class="row"><span>Ağır Sanayi Aracı</span><strong>${state.machinery} adet</strong></div><div class="bar"><i style="width:${Math.min(100,state.machinery*20)}%"></i></div></article></div>`;
+    else if(current==='factory')html=`<h2>Üretim & İmalat Hattı</h2><p class="sub">Derin üretim zinciri ve tesis aşınma durumu.</p><div class="grid">${state.factories?`<article class="card"><div class="row"><div><h3>Fabrika Aşınma Durumu</h3><p>Aşınma: %${state.factoryWear} ${state.factoryWear>=100?'<span class="bad">(DURDU)</span>':''}</p></div>${button('Bakım Yap (₺1.000 + 5 Ham)','repair-factory',state.factoryWear===0||state.money<1000||state.raw<5)}</div><div class="bar"><i style="width:${state.factoryWear}%;background:${state.factoryWear>70?'var(--red)':'var(--green)'}"></i></div></article><article class="card"><div class="row"><div><h3>1. Çelik Eritme Hattı</h3><p>10 Ton Ham -> 5 Blok Çelik</p></div>${button('Çelik Erit','craft-iron',state.raw<10||state.factoryWear>=100)}</div></article><article class="card"><div class="row"><div><h3>2. Hassas Parça Atölyesi</h3><p>2 Blok Çelik -> 1 Set Parça</p></div>${button('Parça İmal Et','craft-parts',state.iron<2||state.factoryWear>=100)}</div></article><article class="card"><div class="row"><div><h3>3. Ağır Sanayi Montaj</h3><p>3 Set Parça + 5 Ton Ham -> 1 Ağır Araç</p></div>${button('Araç Montajla','craft-machinery',state.parts<3||state.raw<5||state.factoryWear>=100)}</div></article>`:'<div class="empty">Henüz fabrikan yok.</div>'}<article class="card"><div class="row"><div><h3>Yeni Fabrika Kur</h3><p>Maliyet: ₺3.500 (1 arsa gerekir).</p></div>${button('Fabrika kur','build',state.land<1||state.money<3500)}</div></article><article class="card"><div class="row"><div><h3>Hammadde Tüccarı</h3><p>10 ton hammadde al (₺500).</p></div>${button('₺500 al','raw',state.money<500)}</div></article><article class="card"><div class="row"><div><h3>Piyasaya Satış</h3><p>Ürünlerini tüccarlara doğrudan sat.</p></div><div class="choice-row" style="margin-top:8px">${button('5 Çelik Sat (₺750)','sell-iron',state.iron<5)}${button('2 Parça Sat (₺900)','sell-parts',state.parts<2)}${button('1 Araç Sat (₺2.200)','sell-machinery',state.machinery<1)}</div></div></article></div>`;
     else if(current==='land')html=`<h2>Arsa pazarı</h2><p class="sub">Üretim için arsa al veya sat.</p><div class="grid"><article class="card"><div class="row"><div><h3>Sanayi arsası</h3><p>Fiyat: ₺1.800.</p></div>${button('Satın al','buyland',state.money<1800)}</div></article><article class="card"><div class="row"><div><h3>Arsa portföyün</h3><p>${state.land} adet arsan var.</p></div>${button('Arsa sat','sellland',state.land<1)}</div></article></div>`;
     else if(current==='market')html=`<h2>Merkez Borsa</h2><p class="sub">Her 5 saniyede fiyatlar değişir.</p><div class="grid">${Object.entries(state.prices).map(([s,p])=>`<article class="card stock"><div><strong>${s}</strong><small>${s==='DEM'?'Demir Sanayi':s==='TEK'?'Teknoloji A.Ş.':'Anadolu Gıda'}</small></div><strong class="accent">${fmt(p)}</strong><div>${button('Al','buy-'+s,state.money<p)} ${button('Sat','sell-'+s,state.stocks[s]<1)}</div></article>`).join('')}<article class="card"><h3>Portföyün</h3><p>${Object.entries(state.stocks).map(([k,v])=>`${k}: ${v} hisse`).join(' · ')}</p></article></div>`;
     else if(current==='tasks')html=`<h2>Para kazan</h2><p class="sub">Doğru matematik cevabı +₺50 verir.</p><article class="card"><h3>${safeText(mathQuestion.text)}</h3><input class="field" id="mathInput" inputmode="numeric" placeholder="Cevabın"><div class="choice-row">${button('Cevabı kontrol et','mathcheck')}${button('Yeni soru','mathnew')}</div></article>`;
     else if(current==='jobs')html=`<h2>Şirketler</h2><p class="sub">Kabul şansı %60.</p><div class="grid"><article class="card"><h3>Nova Holding</h3><p>Maaş: ₺250.</p>${state.job==='Nova Holding'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Nova Holding')}</article><article class="card"><h3>Atlas Teknoloji</h3><p>Maaş: ₺200.</p>${state.job==='Atlas Teknoloji'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Atlas Teknoloji')}</article><article class="card"><h3>Birlik Üretim</h3><p>Maaş: ₺180.</p>${state.job==='Birlik Üretim'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Birlik Üretim')}</article></div>`;
-    else if(current==='brand')html=`<h2>Marka merkezi</h2><p class="sub">Markalı ürün satışı 5 adet başına ₺475 kazandırır.</p><div class="card"><input class="field" id="brandInput" value="${safeText(state.brand)}" maxlength="24" placeholder="Marka adı">${button('Markayı kaydet','savebrand')}</div><div class="card"><h3>${safeText(state.brand||'İsimsiz marka')}</h3><p>5 ürün satışı.</p>${button('Markalı ürün sat','sellbranded',state.goods<5||!state.brand)}</div>`;
-    else if(current==='staff')html=`<h2>Çalışanlar</h2><p class="sub">Üretimi artırır, maaş ister.</p><div class="grid"><article class="card"><div class="row"><div><h3>İşçi</h3><p>+1 ürün · Maaş: ₺50</p><strong>${state.employees.worker} kişi</strong></div>${button('İşe al','hire-worker',state.money<100)}</div></article><article class="card"><div class="row"><div><h3>Mühendis</h3><p>+2 ürün · Maaş: ₺100</p><strong>${state.employees.engineer} kişi</strong></div>${button('İşe al','hire-engineer',state.money<250)}</div></article><article class="card"><div class="row"><div><h3>Yönetici</h3><p>Üretim bonusu · Maaş: ₺150</p><strong>${state.employees.manager} kişi</strong></div>${button('İşe al','hire-manager',state.money<500)}</div></article>${button('Maaşları öde','payroll',state.money<50)}</div>`;
+    else if(current==='brand')html=`<h2>Marka merkezi</h2><p class="sub">Markalı ürün satışı kazandırır.</p><div class="card"><input class="field" id="brandInput" value="${safeText(state.brand)}" maxlength="24" placeholder="Marka adı">${button('Markayı kaydet','savebrand')}</div><div class="card"><h3>${safeText(state.brand||'İsimsiz marka')}</h3><p>1 Araç Satışı (Marka Primi ile).</p>${button('Markalı Araç Sat (₺2.800)','sellbranded-machinery',state.machinery<1||!state.brand)}</div>`;
+    else if(current==='staff')html=`<h2>Çalışanlar</h2><p class="sub">Üretimi artırır, maaş ister.</p><div class="grid"><article class="card"><div class="row"><div><h3>İşçi</h3><p>Hızlı Hammadde İşleme · Maaş: ₺50</p><strong>${state.employees.worker} kişi</strong></div>${button('İşe al','hire-worker',state.money<100)}</div></article><article class="card"><div class="row"><div><h3>Mühendis</h3><p>Parça & Araç Bonusu · Maaş: ₺100</p><strong>${state.employees.engineer} kişi</strong></div>${button('İşe al','hire-engineer',state.money<250)}</div></article><article class="card"><div class="row"><div><h3>Yönetici</h3><p>Aşınma Azaltma · Maaş: ₺150</p><strong>${state.employees.manager} kişi</strong></div>${button('İşe al','hire-manager',state.money<500)}</div></article>${button('Maaşları öde','payroll',state.money<50)}</div>`;
     else if(current==='bank')html=`<h2>Banka</h2><p class="sub">%20 faizli kredi.</p><div class="card"><h3>Borç: ${fmt(state.loan)}</h3><p>₺5.000 kredi al, ₺6.000 öde.</p><div class="choice-row">${button('Kredi al','loan',state.loan>0)}${button('Borcu öde','payloan',state.loan<1||state.money<state.loan)}</div></div>`;
     else if(current==='tender')html=`<h2>İhaleler</h2><p class="sub">₺1.000 teklif, kazanırsan ₺4.000.</p><div class="card"><h3>Şehir ulaşım ihalesi</h3><p>Kazanma şansı %40.</p>${state.bid?`<span class="job-tag">Teklif verildi: ${fmt(state.bid)}</span>`:button('Teklif ver','bid',state.money<1000)}</div>`;
     else if(current==='holding')html=`<h2>Holding</h2><p class="sub">2 fabrika, 3 arsa ve ₺10.000 gerekir.</p><div class="card"><h3>${state.holdings.length?'Holding aktif':'Holding yok'}</h3><p>Üretim bonusu sağlar.</p>${state.holdings.length?'<span class="job-tag">Holding sahibi</span>':button('Holding kur','createholding',state.factories<2||state.land<3||state.money<10000)}</div>`;
     else if(current==='city')html=`<h2>Şehir haritası</h2><p class="sub">Bölge bonusunu seç.</p><div class="grid">${['Merkez','Liman','Teknopark','Sanayi'].map(z=>`<article class="card"><div class="row"><div><h3>${z}</h3><p>${z==='Liman'?'Arsa satışında +%20':z==='Teknopark'?'Mühendis maaşı -₺25':z==='Sanayi'?'Üretimde +1 ürün':'Dengeli bölge'}</p></div>${button(state.zone===z?'Seçildi':'Bölgeyi seç','zone-'+z,state.zone===z)}</div></article>`).join('')}</div>`;
-    else if(current==='news')html=`<h2>Haberler</h2><p class="sub">Piyasa notları.</p><div class="grid"><article class="card"><h3>Markalı ürünler</h3><p>Markası olanlar daha yüksek kazanç elde eder.</p></article><article class="card"><h3>İhaleler</h3><p>Büyük siparişler için ihale fırsatlarını takip et.</p></article></div>`;
+    else if(current==='news')html=`<h2>Haberler</h2><p class="sub">Piyasa notları.</p><div class="grid"><article class="card"><h3>Derin Üretim Zinciri</h3><p>Çelik -> Parça -> Araç dönüşümüyle katma değeri yüksek ürün üreterek sermayeni katla.</p></article><article class="card"><h3>Bakım Hatırlatması</h3><p>Fabrikaların aşınma seviyesini takip et, kilitlenmeden bakım yap.</p></article></div>`;
     else if(current==='friends')html=`<h2>Arkadaşlar</h2><p class="sub">Kullanıcı ara ve ekle.</p><div class="chat-input"><input class="field" id="friendSearch" placeholder="Kullanıcı adı">${button('Ara','searchfriends')}</div><div id="friendResults" class="grid"></div><h3>Arkadaş listen</h3><div id="friendsList" class="grid"></div>`;
     else if(current==='dm')html=`<h2>DM</h2><p class="sub">Özel mesaj gönder ve gör.</p><div class="chat-list" id="dmList"></div><input class="field" id="dmUser" placeholder="Alıcı kullanıcı adı"><div class="chat-input"><input class="field" id="dmInput" maxlength="1000" placeholder="Mesaj yaz"><button class="action" type="button" data-action="senddm">Gönder</button></div>`;
     else if(current==='chat')html=`<h2>Genel Chat</h2><p class="sub">Ortak sohbet. Enter ile gönderebilirsin.</p><div class="chat-list" id="chatList"></div><div class="chat-input"><input class="field" id="globalInput" maxlength="1000" placeholder="Mesaj yaz"><button class="action" type="button" data-action="sendglobal">Gönder</button></div>`;
@@ -555,7 +560,7 @@ function renderView(){
       }else if(!adminUnlocked){
         html=`<h2>Admin Girişi</h2><p class="sub">Özel admin şifresiyle giriş yap.</p>${adminStatusMsg?`<div class="card"><p class="accent" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Özel Admin Şifresi</h3><input class="field" id="adminPinInput" type="password" placeholder="Özel admin şifresi"><div class="choice-row">${button('Paneli Aç','admin-unlock')}${button('Şifreyi Sıfırla','admin-resetpin')}</div></div>`;
       }else{
-        html=`<h2>Admin Paneli</h2><p class="sub">Kendi ve herkesin bakiyesini ayarlama, duyuru ve kullanıcı yönetimi.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Kendi Bakiye & Kaynak (Sadece Sana)</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 0, 10000, 100000)"><div class="choice-row">${button('+ Kendi Nakdime Ekle','admin-addmoney')}${button('Kendi Nakdimi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Ürün','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Herkesin Bakiyesini Ayarla</h3><p>İster 0 ister 10000 ister 100000 yaz, hedef kullanıcının bakiyesi tam o rakam olur.</p><input class="field" id="adminTargetUserInput" placeholder="Hedef kullanıcı adı veya ID"><input class="field" id="adminTargetMoneyInput" type="number" min="0" placeholder="Yeni bakiye (örn. 0, 10000, 100000)">${button('Bakiyeyi Ayarla','admin-settargetmoney')}</div><div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
+        html=`<h2>Admin Paneli</h2><p class="sub">Kendi ve herkesin bakiyesini ayarlama, duyuru ve kullanıcı yönetimi.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Kendi Bakiye & Kaynak (Sadece Sana)</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 0, 10000, 100000)"><div class="choice-row">${button('+ Kendi Nakdime Ekle','admin-addmoney')}${button('Kendi Nakdimi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Çelik','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Herkesin Bakiyesini Ayarla</h3><p>İster 0 ister 10000 ister 100000 yaz, hedef kullanıcının bakiyesi tam o rakam olur.</p><input class="field" id="adminTargetUserInput" placeholder="Hedef kullanıcı adı veya ID"><input class="field" id="adminTargetMoneyInput" type="number" min="0" placeholder="Yeni bakiye (örn. 0, 10000, 100000)">${button('Bakiyeyi Ayarla','admin-settargetmoney')}</div><div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
       }
     }
 
@@ -642,8 +647,8 @@ async function handleAction(name){
       await setTargetMoney(target,amt);
       render();return;
     }else if(name==='admin-addstock'){
-      state.raw+=50;state.goods+=20;
-      adminStatusMsg='Kendi stoğuna +50 hammadde ve +20 ürün eklendi.';
+      state.raw+=50;state.iron+=20;
+      adminStatusMsg='Kendi stoğuna +50 hammadde ve +20 çelik eklendi.';
       log('Admin: Stok eklendi.');
     }else if(name==='admin-addassets'){
       state.factories+=2;state.land+=2;
@@ -665,9 +670,51 @@ async function handleAction(name){
     save();await remoteSave();render();return;
   }
 
+  // Uretim Zinciri Islemleri
+  if(name==='craft-iron'){
+    if(state.raw>=10 && state.factoryWear<100){
+      state.raw-=10;
+      const gain=5+state.employees.worker;
+      state.iron+=gain;
+      const wearIncrease=Math.max(2,5-state.employees.manager);
+      state.factoryWear=Math.min(100,state.factoryWear+wearIncrease);
+      log(`${gain} blok çelik eritildi (Fabrika aşınması +%${wearIncrease}).`);
+    }
+  }else if(name==='craft-parts'){
+    if(state.iron>=2 && state.factoryWear<100){
+      state.iron-=2;
+      const gain=1+state.employees.engineer;
+      state.parts+=gain;
+      const wearIncrease=Math.max(2,5-state.employees.manager);
+      state.factoryWear=Math.min(100,state.factoryWear+wearIncrease);
+      log(`${gain} set hassas parça imal edildi.`);
+    }
+  }else if(name==='craft-machinery'){
+    if(state.parts>=3 && state.raw>=5 && state.factoryWear<100){
+      state.parts-=3;state.raw-=5;
+      state.machinery+=1;
+      const wearIncrease=Math.max(3,8-state.employees.manager);
+      state.factoryWear=Math.min(100,state.factoryWear+wearIncrease);
+      log('1 adet Ağır Sanayi Aracı imal edildi.');
+    }
+  }else if(name==='repair-factory'){
+    if(state.money>=1000 && state.raw>=5){
+      state.money-=1000;state.raw-=5;
+      state.factoryWear=0;
+      log('Fabrikanın tüm bakımları yapıldı, aşınma sıfırlandı.');
+    }
+  }else if(name==='sell-iron'){
+    if(state.iron>=5){state.iron-=5;state.money+=750;log('5 blok çelik ₺750 tutara satıldı.');}
+  }else if(name==='sell-parts'){
+    if(state.parts>=2){state.parts-=2;state.money+=900;log('2 set parça ₺900 tutara satıldı.');}
+  }else if(name==='sell-machinery'){
+    if(state.machinery>=1){state.machinery-=1;state.money+=2200;log('1 Ağır Sanayi Aracı ₺2.200 tutara satıldı.');}
+  }else if(name==='sellbranded-machinery'){
+    if(state.machinery>=1 && state.brand){state.machinery-=1;state.money+=2800;log(`1 Markalı Araç (${state.brand}) ₺2.800 tutara satıldı.`);}
+  }
+
   if(name==='raw'){state.money-=500;state.raw+=10;log('10 ton hammadde alındı.');}
   else if(name==='build'){state.money-=3500;state.land--;state.factories++;log('Fabrika kuruldu!');}
-  else if(name==='sellgoods'){state.goods-=5;state.money+=400;log('5 ürün ₺400 satıldı.');}
   else if(name==='buyland'){state.money-=1800;state.land++;log('Arsa alındı.');}
   else if(name==='sellland'){const gain=Math.round(1800*(state.zone==='Liman'?1.2:1));state.money+=gain;state.land--;log(`Arsa ${fmt(gain)} satıldı.`);}
   else if(name==='mathnew'){mathQuestion=createMathQuestion();render();return;}
@@ -683,19 +730,12 @@ async function handleAction(name){
   else if(name.startsWith('buy-')){const s=name.slice(4),p=state.prices[s];if(p&&state.money>=p){state.money-=p;state.stocks[s]++;log(`${s} alındı.`);}}
   else if(name.startsWith('sell-')){const s=name.slice(5),p=state.prices[s];if(p&&state.stocks[s]>0){state.stocks[s]--;state.money+=p;log(`${s} satıldı.`);}}
   else if(name==='savebrand'){state.brand=($('brandInput')?.value||'').trim();log(state.brand?'Marka kaydedildi.':'Marka silindi.');}
-  else if(name==='sellbranded'){state.goods-=5;state.money+=475;log('5 markalı ürün ₺475 satıldı.');}
   else if(name==='hire-worker'){state.money-=100;state.employees.worker++;log('İşçi işe alındı.');}
   else if(name==='hire-engineer'){state.money-=250;state.employees.engineer++;log('Mühendis işe alındı.');}
   else if(name==='hire-manager'){state.money-=500;state.employees.manager++;log('Yönetici işe alındı.');}
   else if(name==='payroll'){
     const wage=state.employees.worker*50+state.employees.engineer*(state.zone==='Teknopark'?75:100)+state.employees.manager*150;
     if(state.money>=wage){state.money-=wage;state.salaryPaid=true;log(`Maaşlar ödendi: ${fmt(wage)}.`);}
-  }
-  else if(name==='produce'){
-    if(state.raw>=10){
-      const out=5+state.employees.worker+state.employees.engineer*2+state.employees.manager+(state.holdings.length?2:0)+(state.zone==='Sanayi'?1:0)+(state.salaryPaid?1:0);
-      state.raw-=10;state.goods+=out;state.salaryPaid=false;log(`${out} ürün üretildi.`);
-    }
   }
   else if(name==='loan'){state.money+=5000;state.loan=6000;log('₺5.000 kredi alındı.');}
   else if(name==='payloan'){state.money-=state.loan;state.loan=0;log('Borç ödendi.');}
