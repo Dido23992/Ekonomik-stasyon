@@ -3,89 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101a2e">
+<meta name="theme-color" content="#0a0b0d">
 <title>Ekonomik İstasyon</title>
 <style>
-:root{--bg:#0c1629;--panel:#16253d;--panel2:#1c304b;--line:#38506d;--text:#f1f5ee;--muted:#9eb1c9;--green:#8ee3ad;--gold:#ffd166;--cyan:#61d8e5;--red:#ff7893}
+:root{--bg:#0a0b0d;--panel:#121417;--panel2:#181b1f;--line:#262a30;--text:#e6e8eb;--muted:#8a9099;--green:#7ec499;--gold:#d4b475;--cyan:#b8c0c8;--red:#e06c75}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#0c1629,#12283d 52%,#241b32);color:var(--text);font-family:Georgia,'Times New Roman',serif}
+body{margin:0;background:#0a0b0d;color:var(--text);font-family:Georgia,'Times New Roman',serif}
 button{font:inherit;color:inherit}
 .app{width:min(100%,980px);margin:auto;padding:18px 15px 32px}
-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:18px}
-.eyebrow{color:var(--cyan);font:11px monospace;letter-spacing:.12em;text-transform:uppercase}
-h1{font-size:clamp(28px,7vw,48px);line-height:.95;margin:6px 0 0}
+header{display:flex;justify-content:space-between;align-items:start;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--muted);font:11px monospace;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(28px,7vw,48px);line-height:.95;margin:6px 0 0;color:var(--text)}
 .wallet{text-align:right}
 .wallet small{color:var(--muted);font:11px monospace}
 .wallet strong{display:block;color:var(--gold);font-size:25px}
-.panel{background:rgba(22,37,61,.92);border:1px solid var(--line);border-radius:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .dashboard{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
 .main{min-width:0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
-.stat{padding:12px;border:1px solid var(--line);border-radius:9px;background:rgba(9,17,32,.3)}
+.stat{padding:12px;border:1px solid var(--line);border-radius:8px;background:#0e1013}
 .stat span{display:block;color:var(--muted);font:10px monospace;text-transform:uppercase}
-.stat strong{display:block;margin-top:6px;font-size:21px}
+.stat strong{display:block;margin-top:6px;font-size:21px;color:var(--text)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
-.tab{border:1px solid var(--line);background:transparent;border-radius:7px;padding:9px 12px;white-space:nowrap;cursor:pointer;font:12px monospace}
-.tab.active{background:var(--cyan);border-color:var(--cyan);color:#102033}
+.tab{border:1px solid var(--line);background:#0e1013;border-radius:6px;padding:9px 12px;white-space:nowrap;cursor:pointer;font:12px monospace;color:var(--muted)}
+.tab:hover{color:var(--text);border-color:#3a4048}
+.tab.active{background:var(--text);border-color:var(--text);color:#0a0b0d;font-weight:700}
 .view{padding:17px;min-height:410px}
 .view h2{margin:0 0 5px;font-size:25px}
 .sub{color:var(--muted);font:12px monospace;margin:0 0 17px}
 .grid{display:grid;gap:10px}
-.card{padding:14px;border:1px solid var(--line);border-radius:9px;background:rgba(8,17,32,.28)}
+.card{padding:14px;border:1px solid var(--line);border-radius:8px;background:#0e1013}
 .card h3{font-size:17px;margin:0 0 6px}
 .card p{color:var(--muted);font:12px/1.4 monospace;margin:0 0 12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.action{border:1px solid var(--cyan);border-radius:7px;background:rgba(97,216,229,.1);color:var(--cyan);padding:9px 11px;cursor:pointer;font:700 12px monospace}
-.action:disabled{border-color:#53657e;color:#6c7c92;background:transparent;cursor:not-allowed}
-.danger{color:var(--red);border-color:var(--red)}
+.action{border:1px solid #3a4048;border-radius:6px;background:#171a1e;color:var(--text);padding:9px 11px;cursor:pointer;font:700 12px monospace}
+.action:hover:not(:disabled){background:#22262c;border-color:#565e68}
+.action:disabled{border-color:#202429;color:#555b63;background:#0c0d0f;cursor:not-allowed}
+.danger{color:var(--red);border-color:#592b30;background:#1a1012}
+.danger:hover:not(:disabled){background:#261518}
 .accent{color:var(--gold)}
 .good{color:var(--green)}
 .bad{color:var(--red)}
 .side{padding:17px}
 .side h2{margin:0 0 13px;font-size:21px}
 .log{display:grid;gap:8px;max-height:285px;overflow:auto}
-.log p{margin:0;padding:9px;border-left:2px solid var(--cyan);background:rgba(0,0,0,.16);font:11px/1.4 monospace;color:var(--muted)}
+.log p{margin:0;padding:9px;border-left:2px solid #484f58;background:#0e1013;font:11px/1.4 monospace;color:var(--muted)}
 .profile{display:flex;gap:12px;align-items:center;padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
-.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#53657e,#2d405d);color:var(--gold);font-weight:bold;font-size:22px;background-size:cover;background-position:center;background-repeat:no-repeat;flex-shrink:0}
+.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#1e2227;border:1px solid var(--line);color:var(--text);font-weight:bold;font-size:22px;background-size:cover;background-position:center;background-repeat:no-repeat;flex-shrink:0}
 .profile strong{display:block;font-size:18px}
 .profile span{color:var(--muted);font:11px monospace}
-.field{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#102039;color:var(--text);margin-bottom:8px}
+.field{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#0a0b0d;color:var(--text);margin-bottom:8px}
+.field:focus{outline:none;border-color:#565e68}
 .empty{color:var(--muted);font:12px monospace;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:8px}
 .stock{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
 .stock strong{font-size:16px}
 .stock small{display:block;color:var(--muted);font:11px monospace}
 .stock button{padding:7px 9px}
-.bar{height:8px;background:#0d172a;border-radius:10px;overflow:hidden;margin:9px 0}
+.bar{height:8px;background:#191c20;border-radius:4px;overflow:hidden;margin:9px 0}
 .bar i{display:block;height:100%;background:var(--green)}
 .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choice-row .action{width:100%}
-.profile-photo{width:100%;padding:10px;border:1px dashed var(--line);border-radius:7px;color:var(--muted);font:12px monospace;margin-bottom:8px}
-.job-tag{display:inline-block;padding:5px 8px;border-radius:5px;background:rgba(142,227,173,.12);color:var(--green);font:11px monospace}
-.auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(8,14,28,.94)}
-.auth-box{width:min(100%,390px);padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.profile-photo{width:100%;padding:10px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font:12px monospace;margin-bottom:8px}
+.job-tag{display:inline-block;padding:5px 8px;border-radius:4px;background:#132219;border:1px solid #244230;color:var(--green);font:11px monospace}
+.auth-screen{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;background:rgba(6,7,9,.96)}
+.auth-box{width:min(100%,390px);padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .auth-box h2{margin:0 0 6px}
 .auth-box p{color:var(--muted);font:12px/1.5 monospace}
 .auth-box .action{width:100%;margin-top:6px}
 .auth-message{min-height:18px;color:var(--gold);font:11px monospace;margin-top:8px}
 .recovery-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.online-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(22,37,61,.9);font:11px monospace}
+.online-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#0e1013;font:11px monospace}
 .online-bar .action{margin-left:auto;padding:6px 8px}
 .online-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
 .chat-list{display:grid;gap:7px;max-height:280px;overflow:auto;margin-bottom:10px;padding-right:4px}
-.chat-message{padding:8px 10px;border-left:2px solid var(--cyan);background:rgba(0,0,0,.18);font:12px/1.4 monospace}
-.chat-message strong{color:var(--gold)}
-.chat-message small{display:block;color:var(--text);font-size:12px;margin-top:3px;word-break:break-word}
+.chat-message{padding:8px 10px;border-left:2px solid #484f58;background:#0e1013;font:12px/1.4 monospace}
+.chat-message strong{color:var(--text)}
+.chat-message small{display:block;color:var(--muted);font-size:12px;margin-top:3px;word-break:break-word}
 .chat-author{display:flex;align-items:center;gap:7px}
-.chat-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#53657e}
+.chat-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#1e2227}
 .chat-input{display:grid;grid-template-columns:1fr auto;gap:8px}
 .chat-input .field{margin:0}
 .role-tag{display:inline-block;margin-left:5px;color:var(--red);font:10px monospace}
-.menu-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:rgba(22,37,61,.9);cursor:pointer;font:700 13px monospace}
-.menu-toggle::after{content:'☰';font-size:19px;color:var(--cyan)}
+.menu-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:#0e1013;cursor:pointer;font:700 13px monospace}
+.menu-toggle::after{content:'☰';font-size:19px;color:var(--muted)}
 .tabs.menu{display:none;flex-direction:column;gap:6px;padding:0;margin:0 0 10px}
 .tabs.menu.open{display:flex}
 .tabs.menu .tab{width:100%;text-align:left;padding:13px 14px}
-.tabs.menu .tab::before{display:inline-block;width:24px;margin-right:7px;color:var(--cyan);font-size:15px;text-align:center}
+.tabs.menu .tab.active{background:var(--text);color:#0a0b0d}
+.tabs.menu .tab::before{display:inline-block;width:24px;margin-right:7px;color:var(--muted);font-size:15px;text-align:center}
+.tabs.menu .tab.active::before{color:#0a0b0d}
 .tabs.menu .tab[data-tab="overview"]::before{content:'⌂'}
 .tabs.menu .tab[data-tab="factory"]::before{content:'⚙'}
 .tabs.menu .tab[data-tab="land"]::before{content:'⌂'}
@@ -104,7 +110,7 @@ h1{font-size:clamp(28px,7vw,48px);line-height:.95;margin:6px 0 0}
 .tabs.menu .tab[data-tab="chat"]::before{content:'☁'}
 .tabs.menu .tab[data-tab="profile"]::before{content:'◎'}
 .tabs.menu .tab[data-tab="admin"]::before{content:'⛨'}
-.view[data-screen] h2::before{display:inline-block;width:30px;margin-right:6px;color:var(--cyan);font-size:22px}
+.view[data-screen] h2::before{display:inline-block;width:30px;margin-right:6px;color:var(--muted);font-size:22px}
 .view[data-screen="overview"] h2::before{content:'⌂'}
 .view[data-screen="factory"] h2::before{content:'⚙'}
 .view[data-screen="land"] h2::before{content:'⌂'}
@@ -124,7 +130,7 @@ h1{font-size:clamp(28px,7vw,48px);line-height:.95;margin:6px 0 0}
 .view[data-screen="profile"] h2::before{content:'◎'}
 .view[data-screen="admin"] h2::before{content:'⛨'}
 @media(max-width:720px){.dashboard{grid-template-columns:1fr}.side{order:-1}.view{min-height:0}.wallet strong{font-size:20px}}
-@media(max-width:520px){.app{padding:12px 10px 24px}.dashboard{display:block}.side{margin-bottom:10px}.side h2{font-size:17px}.log{max-height:115px;grid-template-columns:1fr 1fr}.log p{font-size:10px}.stats{gap:5px}.stat{padding:9px 6px}.stat span{font-size:9px}.stat strong{font-size:17px}.tabs{margin:0 -10px;padding:0 10px 10px}.tab{padding:12px 13px;font-size:11px}.view{padding:14px;border-radius:11px}.view h2{font-size:22px}.card{padding:13px}.action{min-height:44px;padding:11px 12px}.stock{grid-template-columns:1fr auto}.stock>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.stock button{width:100%;min-height:42px}.field{font-size:16px;min-height:44px}}
+@media(max-width:520px){.app{padding:12px 10px 24px}.dashboard{display:block}.side{margin-bottom:10px}.side h2{font-size:17px}.log{max-height:115px;grid-template-columns:1fr 1fr}.log p{font-size:10px}.stats{gap:5px}.stat{padding:9px 6px}.stat span{font-size:9px}.stat strong{font-size:17px}.tabs{margin:0 -10px;padding:0 10px 10px}.tab{padding:12px 13px;font-size:11px}.view{padding:14px;border-radius:10px}.view h2{font-size:22px}.card{padding:13px}.action{min-height:44px;padding:11px 12px}.stock{grid-template-columns:1fr auto}.stock>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.stock button{width:100%;min-height:42px}.field{font-size:16px;min-height:44px}}
 @media (orientation: portrait){html,body{min-height:100svh}.app{width:100%;max-width:405px;min-height:100svh;margin:0 auto;padding:12px 10px 24px}.dashboard{display:block}.side{margin-bottom:10px}.view{min-height:calc(100svh - 310px)}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
 @media (orientation: landscape){.app{max-width:720px}.dashboard{grid-template-columns:1fr 1fr}.side{order:0}}
 </style>
@@ -132,7 +138,13 @@ h1{font-size:clamp(28px,7vw,48px);line-height:.95;margin:6px 0 0}
 <script>
 const SUPABASE_URL='https://xebatajvvtnhbwhmbjsw.supabase.co';
 const SUPABASE_KEY='sb_publishable_0gLB8V0r4XBZMDHn86s4_Q_yP7ODDNl';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true
+  }
+});
 let onlineSession=null;
 </script>
 </head>
@@ -141,9 +153,9 @@ let onlineSession=null;
   <form class="auth-box" id="authForm">
     <div class="eyebrow">ekonomik istasyon // online</div>
     <h2>Hesabına giriş yap</h2>
-    <p>İlerlemen hesabında saklanır. Giriş yapabilir, kayıt olabilir veya şifreni sıfırlayabilirsin.</p>
-    <input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="E-posta">
-    <input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Şifre">
+    <p>Oturumun tarayıcıda açık kalır, her açılışta tekrar şifre sormaz. Giriş yapabilir, kayıt olabilir veya şifreni sıfırlayabilirsin.</p>
+    <input class="field" id="authEmail" type="email" autocomplete="email" placeholder="E-posta">
+    <input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Şifre">
     <input class="field" id="authUsername" maxlength="20" placeholder="Kullanıcı adı (kayıtta gerekli)">
     <button class="action" type="submit" data-auth="signin">Giriş yap</button>
     <div class="choice-row">
@@ -164,7 +176,7 @@ let onlineSession=null;
 <main class="app">
   <header>
     <div>
-      <div class="eyebrow">mobil ekonomi simülasyonu // v1</div>
+      <div class="eyebrow">ekonomi simülasyonu // v1</div>
       <h1>Ekonomi<br>İmparatorluğu</h1>
     </div>
     <div class="wallet"><small>nakit</small><strong id="money">₺10.000</strong></div>
@@ -249,7 +261,7 @@ state.log=Array.isArray(state.log)?state.log:[];
 
 let current='overview',deletePending=false,mathQuestion=createMathQuestion();
 let onlineProfile=null,friendResults=[],adminUsers=[],adminStatusMsg='',adminUnlocked=false;
-let chatChannel=null,isSendingChat=false,recoveryMode=false;
+let chatChannel=null,isSendingChat=false,recoveryMode=false,initializedSession=false;
 
 const $=id=>document.getElementById(id);
 const fmt=n=>'₺'+Math.floor(Number(n)||0).toLocaleString('tr-TR');
@@ -280,7 +292,7 @@ function renderSide(){
   $('money').textContent=fmt(state.money);$('factories').textContent=state.factories;$('land').textContent=state.land;
   $('sideName').textContent=state.name;
   $('sideTitle').innerHTML=`${safeText(state.job||state.company)} <span class="role-tag">${roleLabel(onlineProfile)}</span>`;
-  $('sideBio').textContent=state.bio||'';$('sideBio').style.display=state.bio?'block':'none';
+  $('sideBio').textContent=state.bio\vert{}\vert{}'';$('sideBio').style.display=state.bio?'block':'none';
   $('avatar').textContent=state.photo?'':(state.name[0]||'G').toUpperCase();
   $('avatar').style.backgroundImage=state.photo?`url(${state.photo})`:'none';
   $('log').innerHTML=state.log.map(x=>`<p>${safeText(x)}</p>`).join('');
@@ -298,397 +310,7 @@ async function remoteSave(){
   await supabaseClient.from('game_states').upsert({user_id:onlineSession.user.id,data:{...state},updated_at:new Date().toISOString()});
 }
 async function loadOnlineState(session){
+  if(!session?.user)return;
   onlineSession=session;
   if(!recoveryMode)$('authScreen').style.display='none';
-  const user=session.user;
-  const profileResult=await supabaseClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
-  if(profileResult.data){
-    onlineProfile=profileResult.data;
-    state.name=profileResult.data.username||state.name;
-    state.bio=profileResult.data.bio||state.bio;
-    if(profileResult.data.photo_url)state.photo=profileResult.data.photo_url;
-  }else{
-    const username=(user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0];
-    const created=await supabaseClient.from('profiles').insert({id:user.id,username}).select().single();
-    onlineProfile=created.data||{id:user.id,username,role:'user'};
-    state.name=username;
-  }
-  const game=await supabaseClient.from('game_states').select('data').eq('user_id',user.id).maybeSingle();
-  if(game.data&&game.data.data)Object.assign(state,game.data.data);
-  save();
-  $('onlineUser').innerHTML=`${safeText(onlineProfile.username||state.name)} <span class="role-tag">${roleLabel(onlineProfile)}</span>`;
-  render();
-  startRealtime();
-}
-async function signIn(){
-  showAuthMessage('Giriş yapılıyor...');
-  const email=$('authEmail').value.trim(),password=$('authPassword').value;
-  const result=await supabaseClient.auth.signInWithPassword({email,password});
-  if(result.error)showAuthMessage(result.error.message);
-}
-async function signUp(){
-  const email=$('authEmail').value.trim(),password=$('authPassword').value,username=$('authUsername').value.trim();
-  if(!email||!password){showAuthMessage('E-posta ve şifre gerekli.');return;}
-  if(!username){showAuthMessage('Kayıt için kullanıcı adı gerekli.');return;}
-  showAuthMessage('Kayıt oluşturuluyor...');
-  const result=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
-  if(result.error)showAuthMessage(result.error.message);
-  else showAuthMessage('Kayıt oluşturuldu. E-postanı onaylayıp giriş yap.');
-}
-async function resetPassword(){
-  const email=$('authEmail').value.trim();
-  if(!email){showAuthMessage('Şifre sıfırlamak için önce e-posta adresini yaz.');return;}
-  showAuthMessage('Şifre sıfırlama bağlantısı gönderiliyor...');
-  const redirectTo=window.location.origin+window.location.pathname;
-  const result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
-  if(result.error)showAuthMessage(result.error.message);
-  else showAuthMessage('Sıfırlama bağlantısı gönderildi. Gelen kutusu ve spam klasörüne bak.');
-}
-async function saveRecoveredPassword(){
-  const password=($('newAccountPassword')?.value||'').trim();
-  if(password.length<6){showAuthMessage('Yeni şifre en az 6 karakter olmalı.');return;}
-  showAuthMessage('Yeni şifre kaydediliyor...');
-  const {error}=await supabaseClient.auth.updateUser({password});
-  if(error){showAuthMessage(error.message);return;}
-  recoveryMode=false;
-  $('recoveryBox').style.display='none';
-  $('authScreen').style.display='none';
-  log('Hesap şifresi güncellendi.');
-}
-function startRealtime(){
-  if(chatChannel){supabaseClient.removeChannel(chatChannel);chatChannel=null;}
-  chatChannel=supabaseClient.channel('online-chat-v2')
-    .on('postgres_changes',{event:'*',schema:'public',table:'global_messages'},()=>{if(current==='chat')loadGlobalChat(true);})
-    .on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},()=>{if(current==='dm')loadDms(true);})
-    .subscribe();
-}
-function scrollChatToBottom(el){if(el)requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});}
-async function loadGlobalChat(shouldScroll=false){
-  const list=$('chatList');if(!list)return;
-  if(!onlineSession){list.innerHTML='<div class="empty">Sohbet için giriş yapmalısın.</div>';return;}
-  const result=await supabaseClient.from('global_messages').select('id,body,created_at,sender_id').order('created_at',{ascending:false}).limit(50);
-  if(result.error){list.innerHTML=`<div class="empty">Chat yüklenemedi: ${safeText(result.error.message)}</div>`;return;}
-  const messages=[...(result.data||[])].reverse();
-  const ids=[...new Set(messages.map(m=>m.sender_id).filter(Boolean))];
-  const profilesResult=ids.length?await supabaseClient.from('profiles').select('id,username,role,photo_url').in('id',ids):{data:[]};
-  const profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
-  list.innerHTML=messages.map(m=>{
-    const p=profileMap.get(m.sender_id)||(m.sender_id===onlineSession.user.id?onlineProfile:null);
-    const avatar=p?.photo_url?`<img class="chat-avatar" src="${safeText(p.photo_url)}" alt="">`:'<span class="chat-avatar"></span>';
-    return `<div class="chat-message"><div class="chat-author">${avatar}<strong>${safeText(p?.username||'kullanıcı')}</strong><span class="role-tag">${roleLabel(p)}</span></div><small>${safeText(m.body)}</small></div>`;
-  }).join('')||'<div class="empty">Henüz mesaj yok.</div>';
-  if(shouldScroll)scrollChatToBottom(list);
-}
-async function sendGlobal(){
-  if(isSendingChat)return;
-  const input=$('globalInput'),body=input?.value.trim();
-  if(!body||!onlineSession)return;
-  isSendingChat=true;
-  const result=await supabaseClient.from('global_messages').insert({sender_id:onlineSession.user.id,body});
-  isSendingChat=false;
-  if(result.error){if($('chatList'))$('chatList').insertAdjacentHTML('beforeend',`<div class="empty">Gönderilemedi: ${safeText(result.error.message)}</div>`);return;}
-  input.value='';
-  await loadGlobalChat(true);
-}
-async function loadDms(shouldScroll=false){
-  const list=$('dmList');if(!list||!onlineSession)return;
-  const result=await supabaseClient.from('direct_messages').select('id,body,created_at,sender_id,recipient_id').or(`sender_id.eq.${onlineSession.user.id},recipient_id.eq.${onlineSession.user.id}`).order('created_at',{ascending:false}).limit(50);
-  if(result.error){list.innerHTML=`<div class="empty">DM yüklenemedi: ${safeText(result.error.message)}</div>`;return;}
-  const messages=[...(result.data||[])].reverse();
-  const ids=[...new Set(messages.flatMap(m=>[m.sender_id,m.recipient_id]).filter(Boolean))];
-  const profilesResult=ids.length?await supabaseClient.from('profiles').select('id,username,role').in('id',ids):{data:[]};
-  const profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
-  list.innerHTML=messages.map(m=>{
-    const s=profileMap.get(m.sender_id),r=profileMap.get(m.recipient_id);
-    const label=m.sender_id===onlineSession.user.id?`Sen → ${safeText(r?.username||'kullanıcı')}`:`${safeText(s?.username||'kullanıcı')} → Sen`;
-    return `<div class="chat-message"><strong>${label}</strong><small>${safeText(m.body)}</small></div>`;
-  }).join('')||'<div class="empty">Henüz DM yok</div>';
-  if(shouldScroll)scrollChatToBottom(list);
-}
-async function sendDm(){
-  const username=$('dmUser')?.value.trim(),body=$('dmInput')?.value.trim();
-  if(!username||!body||!onlineSession)return;
-  const found=await supabaseClient.from('profiles').select('id').eq('username',username).maybeSingle();
-  if(!found.data){if($('dmList'))$('dmList').insertAdjacentHTML('beforeend','<div class="empty">Kullanıcı bulunamadı.</div>');return;}
-  await supabaseClient.from('direct_messages').insert({sender_id:onlineSession.user.id,recipient_id:found.data.id,body});
-  $('dmInput').value='';
-  await loadDms(true);
-}
-async function loadFriendsDetailed(){
-  if(!onlineSession)return;
-  const result=await supabaseClient.from('friendships').select('id,status,requester_id,addressee_id,requester:profiles!friendships_requester_id_fkey(username),addressee:profiles!friendships_addressee_id_fkey(username)').or(`requester_id.eq.${onlineSession.user.id},addressee_id.eq.${onlineSession.user.id}`);
-  const list=$('friendsList');if(!list)return;
-  list.innerHTML=(result.data||[]).map(f=>{
-    const inc=f.addressee_id===onlineSession.user.id,other=inc?f.requester:f.addressee;
-    return `<div class="card"><div class="row"><div><strong>${safeText(other?.username||'kullanıcı')}</strong> <span class="job-tag">${safeText(f.status)}</span></div>${inc&&f.status==='pending'?`<button class="action" type="button" data-action="acceptfriend:${f.id}">Kabul et</button>`:''}</div></div>`;
-  }).join('')||'<div class="empty">Henüz arkadaşın yok</div>';
-}
-async function searchFriends(){
-  const input=$('friendSearch');if(!input||!onlineSession)return;
-  const result=await supabaseClient.from('profiles').select('id,username,role').ilike('username',`%${input.value.trim()}%`).neq('id',onlineSession.user.id).limit(10);
-  friendResults=result.data||[];
-  const list=$('friendResults');if(!list)return;
-  list.innerHTML=friendResults.map(f=>`<div class="card"><div class="row"><div><strong>${safeText(f.username)}</strong><span class="role-tag">${roleLabel(f)}</span></div><button class="action" type="button" data-friend-id="${f.id}">Ekle</button></div></div>`).join('')||'<div class="empty">Kullanıcı bulunamadı</div>';
-  list.querySelectorAll('[data-friend-id]').forEach(btn=>btn.addEventListener('click',async()=>{
-    await supabaseClient.from('friendships').insert({requester_id:onlineSession.user.id,addressee_id:btn.dataset.friendId});
-    loadFriendsDetailed();
-  }));
-}
-async function loadAdminUsers(){
-  const list=$('adminUsersList');if(!list)return;
-  const result=await supabaseClient.from('profiles').select('id,username,role,bio').limit(30);
-  if(result.error){list.innerHTML=`<div class="empty">Hata: ${safeText(result.error.message)}</div>`;return;}
-  adminUsers=result.data||[];
-  list.innerHTML=adminUsers.map(u=>`<div class="card"><div class="row"><div><strong>${safeText(u.username||'kullanıcı')}</strong><span class="role-tag">${roleLabel(u)}</span><p style="margin:4px 0 0">ID: ${safeText(u.id)}</p></div><button class="action" type="button" data-action="admin-makefounder:${safeText(u.id)}">Kurucu Yap</button></div></div>`).join('')||'<div class="empty">Profil yok</div>';
-}
-async function uploadProfilePhoto(file){
-  if(!file||!onlineSession)return;
-  const reader=new FileReader();
-  reader.onload=async()=>{
-    const img=new Image();
-    img.onload=async()=>{
-      const canvas=document.createElement('canvas'),size=256;
-      canvas.width=size;canvas.height=size;
-      const scale=Math.max(size/img.width,size/img.height);
-      const w=img.width*scale,h=img.height*scale;
-      canvas.getContext('2d').drawImage(img,(size-w)/2,(size-h)/2,w,h);
-      const photo=canvas.toDataURL('image/jpeg',.78);
-      const res=await supabaseClient.from('profiles').update({photo_url:photo}).eq('id',onlineSession.user.id);
-      if(res.error){log(`Fotoğraf hatası: ${res.error.message}`);return;}
-      state.photo=photo;onlineProfile={...onlineProfile,photo_url:photo};
-      save();renderSide();
-      if(current==='chat')loadGlobalChat(true);
-    };
-    img.onerror=()=>log('Fotoğraf okunamadı.');
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function renderView(){
-  const viewEl=$('view');
-  viewEl.dataset.screen=current;
-  let html='';
-  if(current==='overview')html=`<h2>Şirket merkezi</h2><p class="sub">Sermayeni büyüt, üretim zinciri kur, piyasayı oku.</p><div class="grid"><article class="card"><h3>Başlangıç stratejisi</h3><p>Önce bir arsa al, sonra çelik fabrikası kur. Ürettiğin malları piyasaya satıp şirketini büyüt.</p>${button('Arsa pazarına git','tab-land')}</article><article class="card"><h3>Finansal özet</h3><div class="row"><span>Hammadde</span><strong>${state.raw} ton</strong></div><div class="bar"><i style="width:${Math.min(100,state.raw/2)}%"></i></div><div class="row"><span>Stoktaki ürün</span><strong>${state.goods} adet</strong></div><div class="bar"><i style="width:${Math.min(100,state.goods/2)}%"></i></div></article><article class="card"><h3>İpucu</h3><p>Borsa fiyatları her 5 saniyede değişir. Ucuzken al, yükselince sat.</p></article></div>`;
-  else if(current==='factory')html=`<h2>Üretim tesisi</h2><p class="sub">Fabrikaların her üretimde 10 hammadde kullanır.</p><div class="grid">${state.factories?`<article class="card"><div class="row"><div><h3>Çelik Fabrikası #1</h3><p>Temel üretim: 5 ürün + bonuslar</p></div>${button('Üret','produce',state.raw<10)}</div></article>`:'<div class="empty">Henüz fabrikan yok.</div>'}<article class="card"><div class="row"><div><h3>Çelik Fabrikası</h3><p>Maliyet: ₺3.500 (1 arsa gerekir).</p></div>${button('Fabrika kur','build',state.land<1||state.money<3500)}</div></article><article class="card"><div class="row"><div><h3>Hammadde tüccarı</h3><p>10 ton hammadde al.</p></div>${button('₺500 al','raw',state.money<500)}</div></article><article class="card"><div class="row"><div><h3>Ürün satışı</h3><p>Depodaki 5 ürünü sat.</p></div>${button('₺400 sat','sellgoods',state.goods<5)}</div></article></div>`;
-  else if(current==='land')html=`<h2>Arsa pazarı</h2><p class="sub">Üretim için arsa al veya sat.</p><div class="grid"><article class="card"><div class="row"><div><h3>Sanayi arsası</h3><p>Fiyat: ₺1.800.</p></div>${button('Satın al','buyland',state.money<1800)}</div></article><article class="card"><div class="row"><div><h3>Arsa portföyün</h3><p>${state.land} adet arsan var.</p></div>${button('Arsa sat','sellland',state.land<1)}</div></article></div>`;
-  else if(current==='market')html=`<h2>Merkez Borsa</h2><p class="sub">Her 5 saniyede fiyatlar değişir.</p><div class="grid">${Object.entries(state.prices).map(([s,p])=>`<article class="card stock"><div><strong>${s}</strong><small>${s==='DEM'?'Demir Sanayi':s==='TEK'?'Teknoloji A.Ş.':'Anadolu Gıda'}</small></div><strong class="accent">${fmt(p)}</strong><div>${button('Al','buy-'+s,state.money<p)} ${button('Sat','sell-'+s,state.stocks[s]<1)}</div></article>`).join('')}<article class="card"><h3>Portföyün</h3><p>${Object.entries(state.stocks).map(([k,v])=>`${k}: ${v} hisse`).join(' · ')}</p></article></div>`;
-  else if(current==='tasks')html=`<h2>Para kazan</h2><p class="sub">Doğru matematik cevabı +₺50 verir.</p><article class="card"><h3>${safeText(mathQuestion.text)}</h3><input class="field" id="mathInput" inputmode="numeric" placeholder="Cevabın"><div class="choice-row">${button('Cevabı kontrol et','mathcheck')}${button('Yeni soru','mathnew')}</div></article>`;
-  else if(current==='jobs')html=`<h2>Şirketler</h2><p class="sub">Kabul şansı %60.</p><div class="grid"><article class="card"><h3>Nova Holding</h3><p>Maaş: ₺250.</p>${state.job==='Nova Holding'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Nova Holding')}</article><article class="card"><h3>Atlas Teknoloji</h3><p>Maaş: ₺200.</p>${state.job==='Atlas Teknoloji'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Atlas Teknoloji')}</article><article class="card"><h3>Birlik Üretim</h3><p>Maaş: ₺180.</p>${state.job==='Birlik Üretim'?'<span class="job-tag">Çalışıyorsun</span>':button('Başvur','apply-Birlik Üretim')}</article></div>`;
-  else if(current==='brand')html=`<h2>Marka merkezi</h2><p class="sub">Markalı ürün satışı 5 adet başına ₺475 kazandırır.</p><div class="card"><input class="field" id="brandInput" value="${safeText(state.brand)}" maxlength="24" placeholder="Marka adı">${button('Markayı kaydet','savebrand')}</div><div class="card"><h3>${safeText(state.brand||'İsimsiz marka')}</h3><p>5 ürün satışı.</p>${button('Markalı ürün sat','sellbranded',state.goods<5||!state.brand)}</div>`;
-  else if(current==='staff')html=`<h2>Çalışanlar</h2><p class="sub">Üretimi artırır, maaş ister.</p><div class="grid"><article class="card"><div class="row"><div><h3>İşçi</h3><p>+1 ürün · Maaş: ₺50</p><strong>${state.employees.worker} kişi</strong></div>${button('İşe al','hire-worker',state.money<100)}</div></article><article class="card"><div class="row"><div><h3>Mühendis</h3><p>+2 ürün · Maaş: ₺100</p><strong>${state.employees.engineer} kişi</strong></div>${button('İşe al','hire-engineer',state.money<250)}</div></article><article class="card"><div class="row"><div><h3>Yönetici</h3><p>Üretim bonusu · Maaş: ₺150</p><strong>${state.employees.manager} kişi</strong></div>${button('İşe al','hire-manager',state.money<500)}</div></article>${button('Maaşları öde','payroll',state.money<50)}</div>`;
-  else if(current==='bank')html=`<h2>Banka</h2><p class="sub">%20 faizli kredi.</p><div class="card"><h3>Borç: ${fmt(state.loan)}</h3><p>₺5.000 kredi al, ₺6.000 öde.</p><div class="choice-row">${button('Kredi al','loan',state.loan>0)}${button('Borcu öde','payloan',state.loan<1||state.money<state.loan)}</div></div>`;
-  else if(current==='tender')html=`<h2>İhaleler</h2><p class="sub">₺1.000 teklif, kazanırsan ₺4.000.</p><div class="card"><h3>Şehir ulaşım ihalesi</h3><p>Kazanma şansı %40.</p>${state.bid?`<span class="job-tag">Teklif verildi: ${fmt(state.bid)}</span>`:button('Teklif ver','bid',state.money<1000)}</div>`;
-  else if(current==='holding')html=`<h2>Holding</h2><p class="sub">2 fabrika, 3 arsa ve ₺10.000 gerekir.</p><div class="card"><h3>${state.holdings.length?'Holding aktif':'Holding yok'}</h3><p>Üretim bonusu sağlar.</p>${state.holdings.length?'<span class="job-tag">Holding sahibi</span>':button('Holding kur','createholding',state.factories<2||state.land<3||state.money<10000)}</div>`;
-  else if(current==='city')html=`<h2>Şehir haritası</h2><p class="sub">Bölge bonusunu seç.</p><div class="grid">${['Merkez','Liman','Teknopark','Sanayi'].map(z=>`<article class="card"><div class="row"><div><h3>${z}</h3><p>${z==='Liman'?'Arsa satışında +%20':z==='Teknopark'?'Mühendis maaşı -₺25':z==='Sanayi'?'Üretimde +1 ürün':'Dengeli bölge'}</p></div>${button(state.zone===z?'Seçildi':'Bölgeyi seç','zone-'+z,state.zone===z)}</div></article>`).join('')}</div>`;
-  else if(current==='news')html=`<h2>Haberler</h2><p class="sub">Piyasa notları.</p><div class="grid"><article class="card"><h3>Markalı ürünler</h3><p>Markası olanlar daha yüksek kazanç elde eder.</p></article><article class="card"><h3>İhaleler</h3><p>Büyük siparişler için ihale fırsatlarını takip et.</p></article></div>`;
-  else if(current==='friends')html=`<h2>Arkadaşlar</h2><p class="sub">Kullanıcı ara ve ekle.</p><div class="chat-input"><input class="field" id="friendSearch" placeholder="Kullanıcı adı">${button('Ara','searchfriends')}</div><div id="friendResults" class="grid"></div><h3>Arkadaş listen</h3><div id="friendsList" class="grid"></div>`;
-  else if(current==='dm')html=`<h2>DM</h2><p class="sub">Özel mesaj gönder ve gör.</p><div class="chat-list" id="dmList"></div><input class="field" id="dmUser" placeholder="Alıcı kullanıcı adı"><div class="chat-input"><input class="field" id="dmInput" maxlength="1000" placeholder="Mesaj yaz"><button class="action" type="button" data-action="senddm">Gönder</button></div>`;
-  else if(current==='chat')html=`<h2>Genel Chat</h2><p class="sub">Ortak sohbet. Enter ile gönderebilirsin.</p><div class="chat-list" id="chatList"></div><div class="chat-input"><input class="field" id="globalInput" maxlength="1000" placeholder="Mesaj yaz"><button class="action" type="button" data-action="sendglobal">Gönder</button></div>`;
-  else if(current==='profile')html=`<h2>Profil</h2><p class="sub">Kimlik, şifre ve hesap ayarları.</p><div class="card"><input class="field" id="nameInput" value="${safeText(state.name)}" maxlength="20" placeholder="Kullanıcı adı"><input class="field" id="companyInput" value="${safeText(state.company)}" maxlength="24" placeholder="Şirket adı"><textarea class="field" id="bioInput" maxlength="120" placeholder="Biyografi">${safeText(state.bio)}</textarea><input class="profile-photo" id="photoInput" type="file" accept="image/*">${button('Profili kaydet','saveprofile')}</div><div class="card" style="margin-top:10px"><h3>Şifre değiştir</h3><input class="field" id="profileNewPass" type="password" minlength="6" placeholder="Yeni hesap şifresi">${button('Şifreyi güncelle','profile-changepass')}</div><div class="card" style="margin-top:10px"><h3>Hesap sil</h3><p>Tüm ilerlemeni sıfırlar.</p>${deletePending?'<p class="bad"><strong>Emin misin?</strong></p><input class="field" id="deleteInput" placeholder="ONAYLA yaz"><div class="choice-row">'+button('Kalıcı sil','confirmdelete',false,'danger')+button('Vazgeç','canceldelete')+'</div>':button('Hesabı sil','deleteaccount',false,'danger')}</div>`;
-  else if(current==='admin'){
-    if(!canAccessAdmin()){
-      html=`<h2>Yetkisiz Erişim</h2><p class="sub">Bu panel yalnızca yetkili hesaplara açıktır.</p><div class="empty">Admin yetkin yok.</div>`;
-    }else if(!adminUnlocked){
-      html=`<h2>Admin Girişi</h2><p class="sub">Özel admin şifresiyle giriş yap.</p>${adminStatusMsg?`<div class="card"><p class="accent" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Özel Admin Şifresi</h3><input class="field" id="adminPinInput" type="password" placeholder="Özel admin şifresi"><div class="choice-row">${button('Paneli Aç','admin-unlock')}${button('Şifreyi Sıfırla','admin-resetpin')}</div></div>`;
-    }else{
-      html=`<h2>Admin Paneli</h2><p class="sub">Şifre, ekonomi, duyuru ve kullanıcı yönetimi.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Bakiye & Kaynak</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 50000)"><div class="choice-row">${button('+ Nakit Ekle','admin-addmoney')}${button('Nakdi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Ürün','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
-    }
-  }
-
-  viewEl.innerHTML=html;
-
-  if(current==='chat'){
-    loadGlobalChat(true);
-    $('globalInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendGlobal();}});
-  }else if(current==='dm'){
-    loadDms(true);
-    $('dmInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendDm();}});
-  }else if(current==='friends'){
-    loadFriendsDetailed();
-  }else if(current==='admin'&&canAccessAdmin()&&adminUnlocked){
-    loadAdminUsers();
-  }
-  const photoInput=$('photoInput');
-  if(photoInput&&onlineSession)photoInput.onchange=()=>uploadProfilePhoto(photoInput.files[0]);
-}
-
-async function handleAction(name){
-  if(name==='signout'){
-    adminUnlocked=false;recoveryMode=false;
-    await supabaseClient.auth.signOut();
-    onlineSession=null;onlineProfile=null;
-    syncAdminAccess();
-    $('authScreen').style.display='grid';
-    return;
-  }
-  if(name.startsWith('tab-')){current=name.slice(4);render();return;}
-  if(name==='searchfriends'){await searchFriends();return;}
-  if(name==='sendglobal'){await sendGlobal();return;}
-  if(name==='senddm'){await sendDm();return;}
-  if(name.startsWith('acceptfriend:')){
-    await supabaseClient.from('friendships').update({status:'accepted'}).eq('id',name.split(':')[1]);
-    await loadFriendsDetailed();return;
-  }
-  if(name==='profile-changepass'){
-    const pass=($('profileNewPass')?.value||'').trim();
-    if(pass.length<6){log('Şifre en az 6 karakter olmalı.');return;}
-    const {error}=await supabaseClient.auth.updateUser({password:pass});
-    if(error)log(`Şifre güncellenemedi: ${error.message}`);
-    else{log('Hesap şifren güncellendi.');$('profileNewPass').value='';}
-    return;
-  }
-
-  if(name.startsWith('admin-')){
-    if(!canAccessAdmin()){log('Admin yetkisi yok.');return;}
-    if(name==='admin-unlock'){
-      const entered=($('adminPinInput')?.value||'').trim();
-      if(entered===getAdminPin()){adminUnlocked=true;adminStatusMsg='Admin paneli açıldı.';log('Admin paneline giriş yapıldı.');}
-      else adminStatusMsg='Özel admin şifresi hatalı.';
-      render();return;
-    }
-    if(name==='admin-setpin'){
-      const nextPin=($('adminNewPinInput')?.value||'').trim();
-      if(nextPin.length<4)adminStatusMsg='Şifre en az 4 karakter olmalı.';
-      else{localStorage.setItem(ADMIN_PASS_KEY,nextPin);adminStatusMsg='Özel admin şifresi güncellendi.';log('Admin şifresi değiştirildi.');}
-      render();return;
-    }
-    if(name==='admin-resetpin'){
-      localStorage.setItem(ADMIN_PASS_KEY,DEFAULT_ADMIN_PIN);
-      adminStatusMsg=`Admin şifresi varsayılana (${DEFAULT_ADMIN_PIN}) sıfırlandı.`;
-      log('Admin şifresi sıfırlandı.');
-      render();return;
-    }
-    if(!adminUnlocked){adminStatusMsg='Önce özel admin şifresi ile gir.';render();return;}
-    if(name==='admin-addmoney'){const v=Number($('adminMoneyInput')?.value||0);state.money=(Number(state.money)||0)+v;adminStatusMsg=`${fmt(v)} eklendi.`;log(`Admin: ${fmt(v)} nakit eklendi.`);}
-    else if(name==='admin-setmoney'){const v=Math.max(0,Number($('adminMoneyInput')?.value||0));state.money=v;adminStatusMsg=`Nakit ${fmt(v)} yapıldı.`;log(`Admin: Nakit ${fmt(v)} yapıldı.`);}
-    else if(name==='admin-addstock'){state.raw+=50;state.goods+=20;adminStatusMsg='+50 hammadde ve +20 ürün eklendi.';log('Admin: Stok eklendi.');}
-    else if(name==='admin-addassets'){state.factories+=2;state.land+=2;adminStatusMsg='+2 fabrika ve +2 arsa eklendi.';log('Admin: Varlık eklendi.');}
-    else if(name==='admin-announce'){
-      const msg=$('adminAnnounceInput')?.value.trim();
-      if(msg&&onlineSession){
-        await supabaseClient.from('global_messages').insert({sender_id:onlineSession.user.id,body:`[DUYURU] ${msg}`});
-        $('adminAnnounceInput').value='';adminStatusMsg='Duyuru gönderildi.';log('Admin duyurusu gönderildi.');
-      }
-    }else if(name==='admin-loadusers'){await loadAdminUsers();return;}
-    else if(name.startsWith('admin-makefounder:')){
-      const targetId=name.split(':')[1];
-      const res=await supabaseClient.from('profiles').update({role:'founder'}).eq('id',targetId);
-      adminStatusMsg=res.error?`Hata: ${res.error.message}`:'Kullanıcı KURUCU yapıldı.';
-      await loadAdminUsers();
-    }
-    save();await remoteSave();render();return;
-  }
-
-  if(name==='raw'){state.money-=500;state.raw+=10;log('10 ton hammadde alındı.');}
-  else if(name==='build'){state.money-=3500;state.land--;state.factories++;log('Fabrika kuruldu!');}
-  else if(name==='sellgoods'){state.goods-=5;state.money+=400;log('5 ürün ₺400 satıldı.');}
-  else if(name==='buyland'){state.money-=1800;state.land++;log('Arsa alındı.');}
-  else if(name==='sellland'){const gain=Math.round(1800*(state.zone==='Liman'?1.2:1));state.money+=gain;state.land--;log(`Arsa ${fmt(gain)} satıldı.`);}
-  else if(name==='mathnew'){mathQuestion=createMathQuestion();render();return;}
-  else if(name==='mathcheck'){
-    if(Number($('mathInput')?.value)===mathQuestion.answer){state.money+=50;log('+₺50 kazanıldı.');mathQuestion=createMathQuestion();}
-    else log('Cevap yanlış.');
-  }
-  else if(name.startsWith('apply-')){
-    const c=name.slice(6);
-    if(Math.random()<.6){state.job=c;log(`${c} başvurunu kabul etti.`);}
-    else log(`${c} başvurunu kabul etmedi.`);
-  }
-  else if(name.startsWith('buy-')){const s=name.slice(4),p=state.prices[s];if(p&&state.money>=p){state.money-=p;state.stocks[s]++;log(`${s} alındı.`);}}
-  else if(name.startsWith('sell-')){const s=name.slice(5),p=state.prices[s];if(p&&state.stocks[s]>0){state.stocks[s]--;state.money+=p;log(`${s} satıldı.`);}}
-  else if(name==='savebrand'){state.brand=($('brandInput')?.value||'').trim();log(state.brand?'Marka kaydedildi.':'Marka silindi.');}
-  else if(name==='sellbranded'){state.goods-=5;state.money+=475;log('5 markalı ürün ₺475 satıldı.');}
-  else if(name==='hire-worker'){state.money-=100;state.employees.worker++;log('İşçi işe alındı.');}
-  else if(name==='hire-engineer'){state.money-=250;state.employees.engineer++;log('Mühendis işe alındı.');}
-  else if(name==='hire-manager'){state.money-=500;state.employees.manager++;log('Yönetici işe alındı.');}
-  else if(name==='payroll'){
-    const wage=state.employees.worker*50+state.employees.engineer*(state.zone==='Teknopark'?75:100)+state.employees.manager*150;
-    if(state.money>=wage){state.money-=wage;state.salaryPaid=true;log(`Maaşlar ödendi: ${fmt(wage)}.`);}
-  }
-  else if(name==='produce'){
-    if(state.raw>=10){
-      const out=5+state.employees.worker+state.employees.engineer*2+state.employees.manager+(state.holdings.length?2:0)+(state.zone==='Sanayi'?1:0)+(state.salaryPaid?1:0);
-      state.raw-=10;state.goods+=out;state.salaryPaid=false;log(`${out} ürün üretildi.`);
-    }
-  }
-  else if(name==='loan'){state.money+=5000;state.loan=6000;log('₺5.000 kredi alındı.');}
-  else if(name==='payloan'){state.money-=state.loan;state.loan=0;log('Borç ödendi.');}
-  else if(name==='bid'){state.money-=1000;if(Math.random()<.4){state.money+=4000;log('İhale kazanıldı (+₺4.000).');}else log('İhale kaybedildi.');}
-  else if(name==='createholding'){state.money-=10000;state.land-=3;state.factories-=2;state.holdings.push(state.company+' Holding');log('Holding kuruldu.');}
-  else if(name.startsWith('zone-')){state.zone=name.slice(5);log(`${state.zone} seçildi.`);}
-  else if(name==='saveprofile'){
-    state.name=($('nameInput')?.value||'').trim()||'Girişimci';
-    state.company=($('companyInput')?.value||'').trim()||'Yeni Şirket';
-    state.bio=($('bioInput')?.value||'').trim();
-    log('Profil güncellendi.');
-    if(onlineSession){
-      await supabaseClient.from('profiles').update({username:state.name,bio:state.bio,photo_url:state.photo}).eq('id',onlineSession.user.id);
-      onlineProfile={...onlineProfile,username:state.name,bio:state.bio};
-      $('onlineUser').innerHTML=`${safeText(state.name)} <span class="role-tag">${roleLabel(onlineProfile)}</span>`;
-    }
-  }
-  else if(name==='deleteaccount'){deletePending=true;render();return;}
-  else if(name==='canceldelete'){deletePending=false;render();return;}
-  else if(name==='confirmdelete'){
-    if(($('deleteInput')?.value||'').trim().toUpperCase()==='ONAYLA'){
-      localStorage.removeItem(STORAGE_KEY);Object.assign(state,defaultState());
-      deletePending=false;current='overview';save();await remoteSave();render();return;
-    }else log('ONAYLA yazmalısın.');
-  }
-
-  save();await remoteSave();render();
-}
-
-function bindActions(){document.querySelectorAll('[data-action]').forEach(btn=>{btn.onclick=()=>handleAction(btn.dataset.action);});}
-function render(){
-  syncAdminAccess();
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===current));
-  renderSide();renderView();bindActions();
-}
-
-document.querySelector('[data-auth="signup"]').addEventListener('click',e=>{e.preventDefault();signUp();});
-document.querySelector('[data-auth="forgot"]').addEventListener('click',e=>{e.preventDefault();resetPassword();});
-$('saveNewPasswordBtn')?.addEventListener('click',e=>{e.preventDefault();saveRecoveredPassword();});
-$('authForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
-
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){
-    recoveryMode=true;
-    $('authScreen').style.display='grid';
-    $('recoveryBox').style.display='block';
-    showAuthMessage('Yeni şifreni belirleyip kaydet.');
-    return;
-  }
-  if(session){
-    loadOnlineState(session);
-  }else if(!recoveryMode){
-    onlineSession=null;
-    onlineProfile=null;
-    syncAdminAccess();
-    $('authScreen').style.display='grid';
-  }
-});
-
-document.querySelectorAll('.tab').forEach(tab=>{
-  tab.addEventListener('click',()=>{
-    current=tab.dataset.tab;
-    $('mainMenu').classList.remove('open');
-    $('menuToggle').setAttribute('aria-expanded','false');
-    render();
-  });
-});
-$('menuToggle').addEventListener('click',()=>{
-  const open=$('mainMenu').classList.toggle('open');
-  $('menuToggle').setAttribute('aria-expanded',open);
-});
-
-setInterval(()=>{
-  Object.keys(state.prices).forEach(k=>{state.prices[k]=Math.max(30,Math.round(state.prices[k]*(.92+Math.random()*.18)));});
-  save();if(current==='market')render();
-},5000);
-
-render();
-</script>
-</body>
-</html>
+  const user=session
