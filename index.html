@@ -203,7 +203,7 @@ let onlineSession=null;
         <button class="tab" data-tab="dm">DM</button>
         <button class="tab" data-tab="chat">Genel Chat</button>
         <button class="tab" data-tab="profile">Profil</button>
-        <button class="tab" data-tab="admin">Admin</button>
+        <button class="tab" data-tab="admin" style="display:none">Admin</button>
       </nav>
 
       <section class="panel view" id="view" data-screen="overview"></section>
@@ -256,8 +256,19 @@ const fmt=n=>'₺'+Math.floor(Number(n)||0).toLocaleString('tr-TR');
 const save=()=>localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
 const safeText=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const founderName=n=>String(n||'').trim().toLowerCase()==='didobeyy';
+const canAccessAdmin=()=>Boolean(onlineSession&&(onlineProfile?.role==='founder'||founderName(onlineProfile?.username)||founderName(state.name)));
 const roleLabel=p=>p?.role==='founder'||founderName(p?.username)?'KURUCU':p?.role==='test'?'TEST':'';
 const getAdminPin=()=>localStorage.getItem(ADMIN_PASS_KEY)||DEFAULT_ADMIN_PIN;
+
+function syncAdminAccess(){
+  const allowed=canAccessAdmin();
+  const adminTab=document.querySelector('.tab[data-tab="admin"]');
+  if(adminTab)adminTab.style.display=allowed?'':'none';
+  if(!allowed){
+    adminUnlocked=false;
+    if(current==='admin')current='overview';
+  }
+}
 
 function showAuthMessage(msg){if($('authMessage'))$('authMessage').textContent=msg||'';}
 function log(text){state.log.unshift(text);state.log=state.log.slice(0,8);save();renderSide();}
@@ -476,7 +487,9 @@ function renderView(){
   else if(current==='chat')html=`<h2>Genel Chat</h2><p class="sub">Ortak sohbet. Enter ile gönderebilirsin.</p><div class="chat-list" id="chatList"></div><div class="chat-input"><input class="field" id="globalInput" maxlength="1000" placeholder="Mesaj yaz"><button class="action" type="button" data-action="sendglobal">Gönder</button></div>`;
   else if(current==='profile')html=`<h2>Profil</h2><p class="sub">Kimlik, şifre ve hesap ayarları.</p><div class="card"><input class="field" id="nameInput" value="${safeText(state.name)}" maxlength="20" placeholder="Kullanıcı adı"><input class="field" id="companyInput" value="${safeText(state.company)}" maxlength="24" placeholder="Şirket adı"><textarea class="field" id="bioInput" maxlength="120" placeholder="Biyografi">${safeText(state.bio)}</textarea><input class="profile-photo" id="photoInput" type="file" accept="image/*">${button('Profili kaydet','saveprofile')}</div><div class="card" style="margin-top:10px"><h3>Şifre değiştir</h3><input class="field" id="profileNewPass" type="password" minlength="6" placeholder="Yeni hesap şifresi">${button('Şifreyi güncelle','profile-changepass')}</div><div class="card" style="margin-top:10px"><h3>Hesap sil</h3><p>Tüm ilerlemeni sıfırlar.</p>${deletePending?'<p class="bad"><strong>Emin misin?</strong></p><input class="field" id="deleteInput" placeholder="ONAYLA yaz"><div class="choice-row">'+button('Kalıcı sil','confirmdelete',false,'danger')+button('Vazgeç','canceldelete')+'</div>':button('Hesabı sil','deleteaccount',false,'danger')}</div>`;
   else if(current==='admin'){
-    if(!adminUnlocked){
+    if(!canAccessAdmin()){
+      html=`<h2>Yetkisiz Erişim</h2><p class="sub">Bu panel yalnızca yetkili hesaplara açıktır.</p><div class="empty">Admin yetkin yok.</div>`;
+    }else if(!adminUnlocked){
       html=`<h2>Admin Girişi</h2><p class="sub">Özel admin şifresiyle giriş yap.</p>${adminStatusMsg?`<div class="card"><p class="accent" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Özel Admin Şifresi</h3><input class="field" id="adminPinInput" type="password" placeholder="Özel admin şifresi"><div class="choice-row">${button('Paneli Aç','admin-unlock')}${button('Şifreyi Sıfırla','admin-resetpin')}</div></div>`;
     }else{
       html=`<h2>Admin Paneli</h2><p class="sub">Şifre, ekonomi, duyuru ve kullanıcı yönetimi.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Bakiye & Kaynak</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 50000)"><div class="choice-row">${button('+ Nakit Ekle','admin-addmoney')}${button('Nakdi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Ürün','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
@@ -493,7 +506,7 @@ function renderView(){
     $('dmInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendDm();}});
   }else if(current==='friends'){
     loadFriendsDetailed();
-  }else if(current==='admin'&&adminUnlocked){
+  }else if(current==='admin'&&canAccessAdmin()&&adminUnlocked){
     loadAdminUsers();
   }
   const photoInput=$('photoInput');
@@ -505,6 +518,7 @@ async function handleAction(name){
     adminUnlocked=false;recoveryMode=false;
     await supabaseClient.auth.signOut();
     onlineSession=null;onlineProfile=null;
+    syncAdminAccess();
     $('authScreen').style.display='grid';
     return;
   }
@@ -526,6 +540,7 @@ async function handleAction(name){
   }
 
   if(name.startsWith('admin-')){
+    if(!canAccessAdmin()){log('Admin yetkisi yok.');return;}
     if(name==='admin-unlock'){
       const entered=($('adminPinInput')?.value||'').trim();
       if(entered===getAdminPin()){adminUnlocked=true;adminStatusMsg='Admin paneli açıldı.';log('Admin paneline giriş yapıldı.');}
@@ -626,7 +641,11 @@ async function handleAction(name){
 }
 
 function bindActions(){document.querySelectorAll('[data-action]').forEach(btn=>{btn.onclick=()=>handleAction(btn.dataset.action);});}
-function render(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===current));renderSide();renderView();bindActions();}
+function render(){
+  syncAdminAccess();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===current));
+  renderSide();renderView();bindActions();
+}
 
 document.querySelector('[data-auth="signup"]').addEventListener('click',e=>{e.preventDefault();signUp();});
 document.querySelector('[data-auth="forgot"]').addEventListener('click',e=>{e.preventDefault();resetPassword();});
@@ -644,6 +663,9 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(session){
     loadOnlineState(session);
   }else if(!recoveryMode){
+    onlineSession=null;
+    onlineProfile=null;
+    syncAdminAccess();
     $('authScreen').style.display='grid';
   }
 });
