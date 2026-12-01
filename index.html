@@ -313,13 +313,14 @@ async function remoteSave(){
     await supabaseClient.from('game_states').upsert({user_id:onlineSession.user.id,data:{...state},updated_at:new Date().toISOString()});
   }catch(_){}
 }
-async function sendMoneyToTarget(targetIdentifier,amount){
+async function setTargetMoney(targetIdentifier,amount){
   const cleanTarget=String(targetIdentifier||'').trim();
-  const numAmount=Number(amount);
-  if(!cleanTarget||!Number.isFinite(numAmount)||numAmount<=0){
-    adminStatusMsg='Geçerli bir kullanıcı adı/ID ve pozitif tutar gir.';
+  const rawNum=Number(amount);
+  if(!cleanTarget||!Number.isFinite(rawNum)){
+    adminStatusMsg='Geçerli bir kullanıcı adı/ID ve sayısal bakiye (örn. 0, 10000, 100000) gir.';
     return;
   }
+  const targetMoney=Math.max(0,Math.floor(rawNum));
   let targetProfile=null;
   const byUser=await supabaseClient.from('profiles').select('id,username').ilike('username',cleanTarget).maybeSingle();
   if(byUser.data)targetProfile=byUser.data;
@@ -332,23 +333,23 @@ async function sendMoneyToTarget(targetIdentifier,amount){
     return;
   }
   if(onlineSession&&targetProfile.id===onlineSession.user.id){
-    state.money=(Number(state.money)||0)+numAmount;
-    adminStatusMsg=`Kendi hesabına ${fmt(numAmount)} eklendi.`;
-    log(`Admin: Kendi hesabına ${fmt(numAmount)} eklendi.`);
+    state.money=targetMoney;
+    adminStatusMsg=`Kendi bakiyen ${fmt(targetMoney)} olarak ayarlandı.`;
+    log(`Admin: Kendi bakiyen ${fmt(targetMoney)} yapıldı.`);
     save();
     await remoteSave();
     return;
   }
   const targetGame=await supabaseClient.from('game_states').select('data').eq('user_id',targetProfile.id).maybeSingle();
   const nextData=Object.assign(defaultState(),targetGame.data?.data||{});
-  nextData.money=(Number(nextData.money)||0)+numAmount;
-  nextData.log=[`Admin (${state.name}) hesabına ${fmt(numAmount)} gönderdi.`,...(Array.isArray(nextData.log)?nextData.log:[])].slice(0,8);
+  nextData.money=targetMoney;
+  nextData.log=[`Admin (${state.name}) bakiyeni ${fmt(targetMoney)} olarak ayarladı.`,...(Array.isArray(nextData.log)?nextData.log:[])].slice(0,8);
   const up=await supabaseClient.from('game_states').upsert({user_id:targetProfile.id,data:nextData,updated_at:new Date().toISOString()});
   if(up.error){
-    adminStatusMsg=`Para gönderilemedi: ${up.error.message}`;
+    adminStatusMsg=`Bakiye ayarlanamadı: ${up.error.message}`;
   }else{
-    adminStatusMsg=`${targetProfile.username || targetProfile.id} kullanıcısına ${fmt(numAmount)} gönderildi.`;
-    log(`Admin: ${targetProfile.username || targetProfile.id} kullanıcısına ${fmt(numAmount)} gönderildi.`);
+    adminStatusMsg=`${targetProfile.username || targetProfile.id} kullanıcısının bakiyesi ${fmt(targetMoney)} yapıldı.`;
+    log(`Admin: ${targetProfile.username || targetProfile.id} bakiyesi ${fmt(targetMoney)} yapıldı.`);
   }
 }
 async function loadOnlineState(session){
@@ -554,7 +555,7 @@ function renderView(){
       }else if(!adminUnlocked){
         html=`<h2>Admin Girişi</h2><p class="sub">Özel admin şifresiyle giriş yap.</p>${adminStatusMsg?`<div class="card"><p class="accent" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Özel Admin Şifresi</h3><input class="field" id="adminPinInput" type="password" placeholder="Özel admin şifresi"><div class="choice-row">${button('Paneli Aç','admin-unlock')}${button('Şifreyi Sıfırla','admin-resetpin')}</div></div>`;
       }else{
-        html=`<h2>Admin Paneli</h2><p class="sub">Kendi bakiyen, oyuncuya para gönderme, duyuru ve kullanıcılar.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Kendi Bakiye & Kaynak (Sadece Sana)</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 50000)"><div class="choice-row">${button('+ Kendi Nakdime Ekle','admin-addmoney')}${button('Kendi Nakdimi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Ürün','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Başka Kullanıcıya Para Gönder</h3><input class="field" id="adminTargetUserInput" placeholder="Hedef kullanıcı adı veya ID"><input class="field" id="adminSendAmountInput" type="number" placeholder="Gönderilecek tutar (örn. 25000)">${button('Kullanıcıya Para Gönder','admin-sendmoney')}</div><div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
+        html=`<h2>Admin Paneli</h2><p class="sub">Kendi ve herkesin bakiyesini ayarlama, duyuru ve kullanıcı yönetimi.</p>${adminStatusMsg?`<div class="card"><p class="good" style="margin:0">${safeText(adminStatusMsg)}</p></div>`:''}<div class="card"><h3>Kendi Bakiye & Kaynak (Sadece Sana)</h3><input class="field" id="adminMoneyInput" type="number" placeholder="Tutar (örn. 0, 10000, 100000)"><div class="choice-row">${button('+ Kendi Nakdime Ekle','admin-addmoney')}${button('Kendi Nakdimi Ayarla','admin-setmoney')}</div><div class="choice-row" style="margin-top:8px">${button('+50 Hammadde & +20 Ürün','admin-addstock')}${button('+2 Fabrika & +2 Arsa','admin-addassets')}</div></div><div class="card"><h3>Herkesin Bakiyesini Ayarla</h3><p>İster 0 ister 10000 ister 100000 yaz, hedef kullanıcının bakiyesi tam o rakam olur.</p><input class="field" id="adminTargetUserInput" placeholder="Hedef kullanıcı adı veya ID"><input class="field" id="adminTargetMoneyInput" type="number" min="0" placeholder="Yeni bakiye (örn. 0, 10000, 100000)">${button('Bakiyeyi Ayarla','admin-settargetmoney')}</div><div class="card"><h3>Admin Şifre Değiştir / Sıfırla</h3><input class="field" id="adminNewPinInput" type="text" maxlength="32" placeholder="Yeni özel admin şifresi"><div class="choice-row">${button('Yeni Şifreyi Kaydet','admin-setpin')}${button('Varsayılana Döndür','admin-resetpin')}</div></div><div class="card"><h3>Genel Chat Duyurusu</h3><input class="field" id="adminAnnounceInput" maxlength="500" placeholder="Duyuru mesajı">${button('Duyuru Gönder','admin-announce')}</div><div class="card"><h3>Kullanıcı Profilleri</h3><div class="row" style="margin-bottom:8px"><span>Kayıtlı kullanıcılar</span>${button('Yenile','admin-loadusers')}</div><div id="adminUsersList" class="grid"></div></div>`;
       }
     }
 
@@ -627,7 +628,7 @@ async function handleAction(name){
     if(!adminUnlocked){adminStatusMsg='Önce özel admin şifresi ile gir.';render();return;}
     if(name==='admin-addmoney'){
       const v=Number($('adminMoneyInput')?.value||0);
-      state.money=(Number(state.money)||0)+v;
+      state.money=Math.max(0,(Number(state.money)||0)+v);
       adminStatusMsg=`Kendi nakdine ${fmt(v)} eklendi.`;
       log(`Admin: Kendi nakdine ${fmt(v)} eklendi.`);
     }else if(name==='admin-setmoney'){
@@ -635,10 +636,10 @@ async function handleAction(name){
       state.money=v;
       adminStatusMsg=`Kendi nakdin ${fmt(v)} yapıldı.`;
       log(`Admin: Kendi nakdin ${fmt(v)} yapıldı.`);
-    }else if(name==='admin-sendmoney'){
+    }else if(name==='admin-settargetmoney'){
       const target=$('adminTargetUserInput')?.value||'';
-      const amt=$('adminSendAmountInput')?.value||0;
-      await sendMoneyToTarget(target,amt);
+      const amt=$('adminTargetMoneyInput')?.value;
+      await setTargetMoney(target,amt);
       render();return;
     }else if(name==='admin-addstock'){
       state.raw+=50;state.goods+=20;
